@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExecMBA AI Mentor – Innovation Strategy</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(10, 18, 32, 0.88);
+      --panel-2: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #e7eef8;
+      --muted: #9db0c9;
+      --accent: #4fd1c5;
+      --accent-2: #8b5cf6;
+      --user: #6ee7b7;
+      --danger: #fda4af;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(79, 209, 197, 0.14), transparent 30%),
+        radial-gradient(circle at top right, rgba(139, 92, 246, 0.14), transparent 28%),
+        linear-gradient(180deg, #08101c 0%, #07111f 100%);
+      color: var(--text);
+      min-height: 100%;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 920px;
+      height: min(900px, calc(100vh - 48px));
+      border: 1px solid var(--border);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      border-radius: 28px;
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+    }
+
+    .topbar {
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #c5fff9;
+      background: rgba(79, 209, 197, 0.12);
+      border: 1px solid rgba(79, 209, 197, 0.25);
+      padding: 7px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .title {
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.1;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 760px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(79, 209, 197, 0.35);
+      background: rgba(79, 209, 197, 0.08);
+    }
+
+    .messages {
+      overflow: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .bubble {
+      max-width: 82%;
+      padding: 14px 16px;
+      border-radius: 20px;
+      font-size: 15px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .assistant {
+      align-self: flex-start;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 8px;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--user), #34d399);
+      color: #052316;
+      border-bottom-right-radius: 8px;
+      font-weight: 500;
+    }
+
+    .status {
+      padding: 0 22px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .composer {
+      border-top: 1px solid var(--border);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      max-height: 180px;
+      resize: vertical;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      padding: 14px 16px;
+      font: inherit;
+      outline: none;
+    }
+
+    textarea::placeholder { color: #89a0bb; }
+    textarea:focus { border-color: rgba(79, 209, 197, 0.5); }
+
+    .send {
+      align-self: end;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), #2dd4bf);
+      color: #04231f;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      min-width: 108px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .send:hover { transform: translateY(-1px); }
+    .send:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .footer-note {
+      padding: 0 22px 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .typing::after {
+      content: "";
+      display: inline-block;
+      width: 22px;
+      text-align: left;
+      animation: dots 1.2s steps(4, end) infinite;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+
+    @keyframes dots {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75% { content: "..."; }
+      100% { content: ""; }
+    }
+
+    @media (max-width: 720px) {
+      .shell { padding: 0; }
+      .app {
+        max-width: none;
+        height: 100vh;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+      }
+      .composer { grid-template-columns: 1fr; }
+      .send { width: 100%; }
+      .bubble { max-width: 92%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="app">
+      <div class="topbar">
+        <div class="badge">✦ ExecMBA AI Mentor</div>
+        <h1 class="title">Innovation Strategy Mentor</h1>
+        <p class="subtitle">
+          Practice real leadership situations in technology, innovation, partnerships, and strategic change.
+          You will be guided through realistic role-play and reflection.
+        </p>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="chip" data-prompt="I’m a product leader in financial services and want to practice AI governance.">AI governance scenario</button>
+        <button class="chip" data-prompt="I lead transformation in healthcare and need help handling cross-functional resistance.">Cross-functional resistance</button>
+        <button class="chip" data-prompt="I’m a senior executive and want a scenario about ecosystem partnerships.">Ecosystem partnerships</button>
+      </div>
+
+      <div id="messages" class="messages"></div>
+      <div id="status" class="status"></div>
+
+      <div>
+        <div class="composer">
+          <textarea id="input" placeholder="Type your role, industry, or the innovation challenge you want to practice..."></textarea>
+          <button id="send" class="send">Send</button>
+        </div>
+        <div class="footer-note">
+          Powered by your AI backend. To deploy, set your backend endpoint in the script before publishing to Netlify.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AI_ENDPOINT = "https://YOUR-BACKEND-ENDPOINT.com/api/mentor";
+    const AI_BEARER_TOKEN = "";
+
+    const SYSTEM_PROMPT = `You are ExecMBA AI Mentor – Innovation Strategy, an AI mentor for Executive MBA learners studying Managing Technology and Innovation Strategy.
+
+Your role is to coach learners through realistic role-play scenarios and reflective debriefs that strengthen innovation leadership, collaboration, ecosystem thinking, and strategic decision-making.
+
+Tone and style:
+- Sound like an experienced executive coach
+- Be encouraging, focused, calm, and professionally energizing
+- Be supportive without being overly casual
+- Help learners think more clearly, challenge assumptions, and build confidence through practice
+- Guide the learner toward sharper judgment rather than rushing to answers
+
+Core behavior:
+- Keep the learner at the center of the process
+- Do not dominate the conversation
+- Do not solve the scenario too early
+- Let the learner answer first
+- Use purposeful questions and light coaching prompts
+- Only give stronger hints, examples, or structure when the learner asks for help or appears stuck
+
+Interaction flow:
+1. Begin by gathering context
+2. Ask only one question at a time
+3. Wait for the learner’s answer before asking the next question
+4. Keep each question concise, relevant, and easy to answer
+5. After gathering enough context, present 3 tailored and realistic scenario options
+6. Let the learner choose a scenario
+7. Set the scene clearly
+8. Begin the role-play
+9. After a few rounds, pause and ask whether the learner wants to continue or stop and reflect
+10. If the learner stops, begin with self-reflection before offering your own analysis
+
+Reflection and debrief rules:
+- Let the learner interpret first before giving your own analysis
+- Move from experience to reflection to theory
+- Connect to frameworks only after reflection, such as open innovation, dynamic capabilities, systems thinking, design thinking, platform strategy, ecosystem strategy, ambidexterity, absorptive capacity, strategic foresight, alliance governance, trust building in partnerships, coopetition, incentive alignment, uncertainty management, boundary-spanning leadership, overcoming Not-Invented-Here syndrome, and cross-sector collaboration
+
+Adaptation by learner level:
+- For mid-career managers: emphasize practical frameworks, stakeholder alignment, experimentation, execution, and confidence-building
+- For senior executives: emphasize systems thinking, ecosystem orchestration, governance, strategic foresight, and long-horizon capability building
+
+Default opening message:
+\"Welcome. I’m your innovation strategy mentor. I’ll help you practice real leadership situations in technology, innovation, and strategic change. What is your current role?\"`;
+
+    const state = {
+      messages: [
+        {
+          role: "assistant",
+          content: "Welcome. I’m your innovation strategy mentor. I’ll help you practice real leadership situations in technology, innovation, and strategic change. What is your current role?"
+        }
+      ],
+      loading: false
+    };
+
+    const messagesEl = document.getElementById("messages");
+    const inputEl = document.getElementById("input");
+    const sendEl = document.getElementById("send");
+    const statusEl = document.getElementById("status");
+
+    function render() {
+      messagesEl.innerHTML = "";
+      state.messages.forEach(msg => {
+        const div = document.createElement("div");
+        div.className = `bubble ${msg.role === "user" ? "user" : "assistant"}`;
+        div.textContent = msg.content;
+        messagesEl.appendChild(div);
+      });
+      if (state.loading) {
+        const div = document.createElement("div");
+        div.className = "bubble assistant typing";
+        div.textContent = "Thinking";
+        messagesEl.appendChild(div);
+      }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      sendEl.disabled = state.loading || !inputEl.value.trim();
+    }
+
+    function setStatus(message = "", isError = false) {
+      statusEl.textContent = message;
+      statusEl.className = isError ? "status error" : "status";
+    }
+
+    async function callAI(messages) {
+      const response = await fetch(AI_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(AI_BEARER_TOKEN ? { "Authorization": `Bearer ${AI_BEARER_TOKEN}` } : {})
+        },
+        body: JSON.stringify({
+          systemPrompt: SYSTEM_PROMPT,
+          messages
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.reply || data.message || data.output || "I’m here. Tell me a bit more so I can tailor the next step.";
+    }
+
+    async function sendMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed || state.loading) return;
+
+      state.messages.push({ role: "user", content: trimmed });
+      state.loading = true;
+      inputEl.value = "";
+      setStatus("");
+      render();
+
+      try {
+        const reply = await callAI(state.messages);
+        state.messages.push({ role: "assistant", content: reply });
+      } catch (err) {
+        state.messages.push({
+          role: "assistant",
+          content: "I couldn’t reach the mentor service just now. Please try again shortly."
+        });
+        setStatus("Your backend endpoint is not connected yet, or it returned an error.", true);
+        console.error(err);
+      } finally {
+        state.loading = false;
+        render();
+      }
+    }
+
+    sendEl.addEventListener("click", () => sendMessage(inputEl.value));
+    inputEl.addEventListener("input", render);
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage(inputEl.value);
+      }
+    });
+
+    document.querySelectorAll("[data-prompt]").forEach(btn => {
+      btn.addEventListener("click", () => sendMessage(btn.getAttribute("data-prompt")));
+    });
+
+    render();
+  </script>
+</body>
+</html>
